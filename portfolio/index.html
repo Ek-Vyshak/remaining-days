@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30 April 2027 — Days &amp; Working Days Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <main class="page-wrapper">
+    <header class="page-header">
+      <div class="date-badge">
+        <span class="dot"></span>
+        <span>Target Date: <strong>30 April 2027</strong></span>
+        <span class="separator">•</span>
+        <span>Today: <strong id="today-label">—</strong></span>
+      </div>
+      <h1>Countdown &amp; Working Days</h1>
+      <p class="subtitle" id="header-subtitle">
+        Tracking calendar days and net working days between today and 30 April 2027.
+      </p>
+    </header>
+
+    <section class="cards-grid" aria-label="Days summary">
+      <!-- Part 1: Total Days Remaining -->
+      <article class="card card-primary" aria-labelledby="part1-title">
+        <div class="card-header">
+          <span class="part-tag">Part 1</span>
+          <span class="status-pill" id="status-pill">Active</span>
+        </div>
+
+        <h2 id="part1-title" class="card-title">Total Days Remaining</h2>
+        <p class="card-desc" id="part1-desc">
+          Calendar days from 30th April 2027 to today
+        </p>
+
+        <div class="metric-block">
+          <span class="metric-value" id="total-days-value">0</span>
+          <span class="metric-unit" id="total-days-unit">days</span>
+        </div>
+
+        <div class="card-meta" id="part1-meta">
+          <div class="meta-row">
+            <span class="meta-label">Start Date</span>
+            <span class="meta-val" id="range-start-label">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">End Date</span>
+            <span class="meta-val" id="range-end-label">—</span>
+          </div>
+        </div>
+
+        <div class="elapsed-banner" id="elapsed-banner" hidden>
+          <span id="elapsed-banner-text"></span>
+        </div>
+      </article>
+
+      <!-- Part 2: Total Working Days -->
+      <article class="card card-secondary" aria-labelledby="part2-title">
+        <div class="card-header">
+          <span class="part-tag">Part 2</span>
+          <button
+            type="button"
+            class="holidays-toggle-btn"
+            id="toggle-holidays-btn"
+            aria-expanded="false"
+            aria-controls="holidays-panel"
+          >
+            Manage Holidays (<span id="holiday-count-badge">0</span>)
+          </button>
+        </div>
+
+        <h2 id="part2-title" class="card-title">Total Working Days</h2>
+        <p class="card-desc">
+          Excludes all Sundays, 2nd &amp; 4th Saturdays, and holidays
+        </p>
+
+        <div class="metric-block">
+          <span class="metric-value accent" id="working-days-value">0</span>
+          <span class="metric-unit" id="working-days-unit">working days</span>
+        </div>
+
+        <div class="breakdown-grid" aria-label="Excluded days breakdown">
+          <div class="breakdown-item">
+            <span class="breakdown-num" id="excluded-sundays">0</span>
+            <span class="breakdown-lbl">Sundays</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-num" id="excluded-saturdays">0</span>
+            <span class="breakdown-lbl">2nd &amp; 4th Sat</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-num" id="excluded-holidays">0</span>
+            <span class="breakdown-lbl">Holidays</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Collapsible Holiday & Date Controls -->
+    <section class="holidays-panel" id="holidays-panel" hidden aria-label="Holiday manager">
+      <div class="panel-header">
+        <div>
+          <h3>Holidays &amp; Date Settings</h3>
+          <p>Add or remove public holidays. Holidays falling on Sundays or 2nd/4th Saturdays are not double-counted.</p>
+        </div>
+        <button type="button" class="btn-ghost btn-sm" id="reset-holidays-btn">
+          Reset Defaults
+        </button>
+      </div>
+
+      <div class="panel-controls">
+        <form id="add-holiday-form" class="holiday-form">
+          <label class="sr-only" for="holiday-date-input">Holiday date</label>
+          <input type="date" id="holiday-date-input" required />
+          <label class="sr-only" for="holiday-name-input">Holiday name</label>
+          <input
+            type="text"
+            id="holiday-name-input"
+            placeholder="Holiday name (e.g. Foundation Day)"
+            maxlength="48"
+            required
+          />
+          <button type="submit" class="btn-add">Add Holiday</button>
+        </form>
+
+        <div class="simulate-date-box">
+          <label for="reference-date-input">Preview as of date:</label>
+          <input type="date" id="reference-date-input" />
+          <button type="button" class="btn-ghost btn-sm" id="reset-today-btn">Today</button>
+        </div>
+      </div>
+
+      <ul class="holiday-list" id="holiday-list" aria-label="Configured holidays"></ul>
+    </section>
+
+    <!-- Celebrate Section Under the Screen -->
+    <section class="celebrate-section" aria-label="Celebration controls">
+      <button type="button" id="celebrate-btn" class="celebrate-btn">
+        <span class="btn-sparkle" aria-hidden="true">✦</span>
+        <span>Celebrate</span>
+        <span class="btn-sparkle" aria-hidden="true">✦</span>
+      </button>
+      <p class="celebrate-hint">Click to launch fireworks across the screen</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
