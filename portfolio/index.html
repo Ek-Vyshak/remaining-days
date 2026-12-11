@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>30 April 2027 — Days &amp; Working Days Tracker</title>
+  <title>Total Days — Project Countdown &amp; Working Days</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -22,56 +22,51 @@
 
   <main class="page-wrapper">
     <header class="page-header">
-      <div class="date-badge">
-        <span class="dot"></span>
-        <span>Target Date: <strong>30 April 2027</strong></span>
-        <span class="separator">•</span>
-        <span>Today: <strong id="today-label">—</strong></span>
-      </div>
-      <h1>Countdown &amp; Working Days</h1>
-      <p class="subtitle" id="header-subtitle">
-        Tracking calendar days and net working days between today and 30 April 2027.
-      </p>
+      <h1>Total Days</h1>
     </header>
 
     <section class="cards-grid" aria-label="Days summary">
-      <!-- Part 1: Total Days Remaining -->
-      <article class="card card-primary" aria-labelledby="part1-title">
-        <div class="card-header">
-          <span class="part-tag">Part 1</span>
-          <span class="status-pill" id="status-pill">Active</span>
-        </div>
+      <!-- First Card: Total Days Remaining (Flippable) -->
+      <div
+        class="flip-card"
+        id="total-days-flip-card"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        aria-label="Total Days Remaining card. Click to flip."
+      >
+        <div class="flip-card-inner">
+          <article class="card card-primary flip-card-front" aria-labelledby="part1-title">
+            <div class="card-header">
+              <span class="status-pill" id="status-pill">Active</span>
+              <span class="flip-hint" aria-hidden="true">Click to flip ↻</span>
+            </div>
 
-        <h2 id="part1-title" class="card-title">Total Days Remaining</h2>
-        <p class="card-desc" id="part1-desc">
-          Calendar days from 30th April 2027 to today
-        </p>
+            <h2 id="part1-title" class="card-title">Total Days Remaining</h2>
+            <p class="card-desc" id="part1-desc">
+              Calendar days remaining
+            </p>
 
-        <div class="metric-block">
-          <span class="metric-value" id="total-days-value">0</span>
-          <span class="metric-unit" id="total-days-unit">days</span>
-        </div>
+            <div class="metric-block">
+              <span class="metric-value" id="total-days-value">0</span>
+              <span class="metric-unit" id="total-days-unit">days</span>
+            </div>
 
-        <div class="card-meta" id="part1-meta">
-          <div class="meta-row">
-            <span class="meta-label">Start Date</span>
-            <span class="meta-val" id="range-start-label">—</span>
+            <div class="elapsed-banner" id="elapsed-banner" hidden>
+              <span id="elapsed-banner-text"></span>
+            </div>
+          </article>
+
+          <div class="card card-primary flip-card-back">
+            <p class="flip-back-message">total days remaining in this project</p>
+            <span class="flip-hint" aria-hidden="true">Click to flip back ↺</span>
           </div>
-          <div class="meta-row">
-            <span class="meta-label">End Date</span>
-            <span class="meta-val" id="range-end-label">—</span>
-          </div>
         </div>
+      </div>
 
-        <div class="elapsed-banner" id="elapsed-banner" hidden>
-          <span id="elapsed-banner-text"></span>
-        </div>
-      </article>
-
-      <!-- Part 2: Total Working Days -->
+      <!-- Second Card: Total Working Days -->
       <article class="card card-secondary" aria-labelledby="part2-title">
-        <div class="card-header">
-          <span class="part-tag">Part 2</span>
+        <div class="card-header card-header-end">
           <button
             type="button"
             class="holidays-toggle-btn"
