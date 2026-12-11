@@ -140,16 +140,14 @@
 
   let holidays = loadHolidays();
   let referenceIso = getLocalTodayIso();
+  let isCustomPreviewDate = false;
 
   // --- DOM Elements ---
-  const todayLabelEl = document.getElementById("today-label");
-  const headerSubtitleEl = document.getElementById("header-subtitle");
+  const flipCardEl = document.getElementById("total-days-flip-card");
   const statusPillEl = document.getElementById("status-pill");
   const part1DescEl = document.getElementById("part1-desc");
   const totalDaysValueEl = document.getElementById("total-days-value");
   const totalDaysUnitEl = document.getElementById("total-days-unit");
-  const rangeStartLabelEl = document.getElementById("range-start-label");
-  const rangeEndLabelEl = document.getElementById("range-end-label");
   const elapsedBannerEl = document.getElementById("elapsed-banner");
   const elapsedBannerTextEl = document.getElementById("elapsed-banner-text");
 
@@ -184,7 +182,6 @@
     const refMs = parseIsoToUtcMs(referenceIso);
     const targetMs = parseIsoToUtcMs(TARGET_ISO);
 
-    todayLabelEl.textContent = formatDisplayDate(referenceIso);
     referenceDateInput.value = referenceIso;
     holidayCountBadgeEl.textContent = String(holidays.length);
 
@@ -201,13 +198,8 @@
       excludedSaturdaysEl.textContent = String(stats.excludedSaturdays);
       excludedHolidaysEl.textContent = String(stats.excludedHolidays);
 
-      rangeStartLabelEl.textContent = formatDisplayDate(referenceIso);
-      rangeEndLabelEl.textContent = formatDisplayDate(TARGET_ISO);
-
       elapsedBannerEl.hidden = true;
-      part1DescEl.textContent = "Calendar days remaining until 30th April 2027";
-      headerSubtitleEl.textContent =
-        "Tracking calendar days and net working days between today and 30 April 2027.";
+      part1DescEl.textContent = "Calendar days remaining";
 
       if (refMs === targetMs) {
         statusPillEl.textContent = "Target Day!";
@@ -217,7 +209,6 @@
         statusPillEl.classList.remove("completed");
       }
     } else {
-      // Target date (30 April 2027) is in the past relative to referenceIso
       const elapsedStats = calculateRangeStats(TARGET_ISO, referenceIso, holidayMap);
 
       totalDaysValueEl.textContent = "0";
@@ -229,18 +220,12 @@
       excludedSaturdaysEl.textContent = "0";
       excludedHolidaysEl.textContent = "0";
 
-      rangeStartLabelEl.textContent = formatDisplayDate(TARGET_ISO);
-      rangeEndLabelEl.textContent = formatDisplayDate(referenceIso);
-
       statusPillEl.textContent = "Target Passed";
       statusPillEl.classList.add("completed");
-      part1DescEl.textContent =
-        "0 days remaining — 30th April 2027 has already arrived";
-      headerSubtitleEl.textContent =
-        "30 April 2027 has passed. Showing 0 remaining days along with elapsed totals since 30 April 2027.";
+      part1DescEl.textContent = "0 days remaining";
 
       elapsedBannerEl.hidden = false;
-      elapsedBannerTextEl.textContent = `Elapsed from 30 Apr 2027 to today: ${elapsedStats.totalDays} calendar days (${elapsedStats.workingDays} working days; excluded ${elapsedStats.excludedSundays} Sundays, ${elapsedStats.excludedSaturdays} 2nd/4th Sat, ${elapsedStats.excludedHolidays} holidays).`;
+      elapsedBannerTextEl.textContent = `Elapsed: ${elapsedStats.totalDays} calendar days (${elapsedStats.workingDays} working days).`;
     }
 
     renderHolidayList();
@@ -297,6 +282,19 @@
   }
 
   // --- Event Listeners ---
+  function toggleFlipCard() {
+    const flipped = flipCardEl.classList.toggle("is-flipped");
+    flipCardEl.setAttribute("aria-pressed", String(flipped));
+  }
+
+  flipCardEl.addEventListener("click", toggleFlipCard);
+  flipCardEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleFlipCard();
+    }
+  });
+
   toggleHolidaysBtn.addEventListener("click", () => {
     const willOpen = holidaysPanelEl.hidden;
     holidaysPanelEl.hidden = !willOpen;
@@ -330,12 +328,14 @@
   referenceDateInput.addEventListener("change", () => {
     if (referenceDateInput.value) {
       referenceIso = referenceDateInput.value;
+      isCustomPreviewDate = referenceIso !== getLocalTodayIso();
       renderDashboard();
     }
   });
 
   resetTodayBtn.addEventListener("click", () => {
     referenceIso = getLocalTodayIso();
+    isCustomPreviewDate = false;
     renderDashboard();
   });
 
@@ -527,4 +527,14 @@
 
   // Initial render
   renderDashboard();
+
+  // Keep counts live if the page stays open past midnight
+  window.setInterval(() => {
+    if (isCustomPreviewDate) return;
+    const latestToday = getLocalTodayIso();
+    if (latestToday !== referenceIso) {
+      referenceIso = latestToday;
+      renderDashboard();
+    }
+  }, 60_000);
 })();
